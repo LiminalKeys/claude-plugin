@@ -1,14 +1,14 @@
 {
   "name": "liminal-keys",
   "displayName": "Liminal Keys",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Sign documents and files in Claude with your own certificate. Private keys stay in Liminal Keys, and your rules and phone approval can gate every signature. PDFs can come back with a visible stamp; other file types can be signed too.",
   "author": {
-    "name": "Liminal Keys",
-    "email": "support@liminalkeys.com",
-    "url": "https://www.liminalkeys.com"
+    "name": "Liminal Keys, S.L.",
+    "email": "liminal-keys-support@liminalkeys.com",
+    "url": "https://liminalkeys.com"
   },
-  "homepage": "https://www.liminalkeys.com",
+  "homepage": "https://liminalkeys.com",
   "repository": "https://github.com/LiminalKeys/claude-plugin",
   "license": "Apache-2.0",
   "icon": "./logo.png",
