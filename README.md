@@ -160,4 +160,4 @@ Operated by Liminal Keys, SL · [Legal notice](https://www.liminalkeys.com/legal
 
 ## Support
 
-support@liminalkeys.com · https://www.liminalkeys.com/docs/agents/
+liminal-keys-support@liminalkeys.com · https://www.liminalkeys.com/docs/agents/

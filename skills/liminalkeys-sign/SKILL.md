@@ -1,6 +1,6 @@
 ---
 name: "liminalkeys-sign"
-description: "Sign content with a certificate identity in Liminal Keys custody via MCP (hash-only signing; includes optional PAdES PDF helper — private keys never in the sandbox)."
+description: "Sign file digests with certificates in Liminal Keys custody via MCP (hash-only signing; bundled PDF prepare/finish when needed — private keys never in the sandbox)."
 version: "0.1.13"
 ---
 

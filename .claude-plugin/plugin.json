@@ -2,10 +2,10 @@
   "name": "liminal-keys",
   "displayName": "Liminal Keys",
   "version": "0.1.13",
-  "description": "Sign documents and files in Claude with your own certificate. Private keys stay in Liminal Keys, and your rules and phone approval can gate every signature. PDFs can come back with a visible stamp; other file types can be signed too.",
+  "description": "Sign documents and files in Claude with your organization's certificates. Only the hash leaves the chat; private keys stay in Liminal Keys. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported.",
   "author": {
     "name": "Liminal Keys",
-    "email": "support@liminalkeys.com",
+    "email": "liminal-keys-support@liminalkeys.com",
     "url": "https://www.liminalkeys.com"
   },
   "homepage": "https://www.liminalkeys.com",
