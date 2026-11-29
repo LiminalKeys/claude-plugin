@@ -187,9 +187,9 @@ def test_truncate_cert_serial_long_hex():
     raw = "5A327F21E483F0AAAF4F767BE932F"
     fitted = truncate_cert_serial(raw, "Helvetica", 6.5, 48.0)
     out = fitted.text
-    assert out.endswith(ELLIPSIS)
+    assert ELLIPSIS in out
     assert "5A32" in out
-    assert len(out) <= 20
+    assert "932F" in out
 
 
 def test_truncate_long_common_name():
@@ -313,10 +313,16 @@ def test_long_signer_name_fits_value_column():
     ly = scaled_layout(h)
     nominal = ly["signer_value_size"]
     fitted = fit_value_in_column(name, "Helvetica-Bold", nominal, max_w)
-    assert text_width(fitted.text, "Helvetica-Bold", fitted.size_pt) <= max_w + 0.05
+    lines = fitted.lines or (fitted.text,)
+    for line in lines:
+        assert text_width(line, "Helvetica-Bold", fitted.size_pt) <= max_w + 0.05
     nominal_w = text_width(name, "Helvetica-Bold", nominal)
     if nominal_w > max_w:
-        assert fitted.size_pt < nominal or fitted.text.endswith(ELLIPSIS)
+        assert (
+            fitted.size_pt < nominal
+            or fitted.text.endswith(ELLIPSIS)
+            or len(fitted.lines or ()) > 1
+        )
 
 
 def test_fit_value_accented_name_shrink_or_ellipsis():
@@ -324,7 +330,8 @@ def test_fit_value_accented_name_shrink_or_ellipsis():
 
     name = "GARCÍA PÉREZ MARÍA DOLORES DE LA CRUZ"
     fitted = fit_value_in_column(name, "Helvetica-Bold", 10.4, 90.0)
-    assert text_width(fitted.text, "Helvetica-Bold", fitted.size_pt) <= 90.05
+    for line in fitted.lines or (fitted.text,):
+        assert text_width(line, "Helvetica-Bold", fitted.size_pt) <= 90.05
     assert fitted.text  # cp1252 path
     if text_width(name, "Helvetica-Bold", 10.4) > 90.0:
         assert fitted.size_pt < 10.4 or fitted.text.endswith(ELLIPSIS)

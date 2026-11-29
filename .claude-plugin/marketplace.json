@@ -10,7 +10,7 @@
       "name": "liminal-keys",
       "source": "./",
       "description": "Sign documents and files in Claude with certificates held in Liminal Keys. Hash-only signing over MCP with a bundled prepare/finish helper for PDFs and visible stamp option. Legal effect depends on your certificate, setup, and applicable law.",
-      "version": "0.1.13"
+      "version": "0.1.16"
     }
   ]
 }
