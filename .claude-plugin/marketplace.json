@@ -1,6 +1,6 @@
 {
   "name": "liminal-keys",
-  "description": "Sign documents and files in Claude with your own certificate. Private keys stay in Liminal Keys; rules and phone approval can gate every signature. PDFs can show a visible stamp; other file types are supported too. Not made or endorsed by Anthropic.",
+  "description": "Sign documents and files in Claude with certificates held in Liminal Keys. Only digests leave the chat; policy and phone approval can gate each signature. PDFs may show a visible stamp; other formats are supported. Not made or endorsed by Anthropic.",
   "owner": {
     "name": "Liminal Keys",
     "url": "https://www.liminalkeys.com"
@@ -9,7 +9,7 @@
     {
       "name": "liminal-keys",
       "source": "./",
-      "description": "Sign documents and files in Claude with certificates held in Liminal Keys. Cryptographic signing over MCP with optional PDF/PAdES helper and visible stamp. Legal effect depends on your certificate, setup, and applicable law.",
+      "description": "Sign documents and files in Claude with certificates held in Liminal Keys. Hash-only signing over MCP with a bundled prepare/finish helper for PDFs and visible stamp option. Legal effect depends on your certificate, setup, and applicable law.",
       "version": "0.1.13"
     }
   ]
