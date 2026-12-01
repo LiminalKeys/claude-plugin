@@ -21,6 +21,7 @@ from liminalkeys_sign.stamp_layout import (
     COLOR_VALUE,
     SERIAL_MIN_HEIGHT_PT,
     STAMP_FOOTER_LEFT,
+    FittedValue,
     fit_value_in_column,
     footer_reserved_height,
     fit_field_typography,
@@ -29,6 +30,7 @@ from liminalkeys_sign.stamp_layout import (
     text_width,
     strip_apple_code_sign_cn_prefix,
     truncate_cert_serial,
+    truncate_ellipsis,
     value_column_max_width,
 )
 from liminalkeys_sign.stamp_watermark import watermark_rgb_png_bytes
@@ -199,26 +201,30 @@ class LiminalKeysStamp(AppearanceContent):
             value_max_w,
         )
 
-        fitted_fields: dict[str, tuple[str, float]] = {
-            "Signed by": (signer_fit.text, signer_fit.size_pt),
-            "Date": (date_fit.text, date_fit.size_pt),
-            "Issuer": (issuer_fit.text, issuer_fit.size_pt),
+        fitted_values: dict[str, FittedValue] = {
+            "Signed by": signer_fit,
+            "Date": date_fit,
+            "Issuer": issuer_fit,
         }
         if reason:
             reason_fit = fit_value_in_column(
                 str(reason), "Helvetica", body_value_size, value_max_w
             )
-            fitted_fields["Reason"] = (reason_fit.text, reason_fit.size_pt)
+            fitted_values["Reason"] = reason_fit
+        else:
+            reason_fit = None
         if include_serial:
             serial_fit = truncate_cert_serial(
                 serial, "Helvetica", body_value_size, value_max_w
             )
-            fitted_fields["Serial"] = (serial_fit.text, serial_fit.size_pt)
+            fitted_values["Serial"] = serial_fit
+        else:
+            serial_fit = None
 
-        rows: list[tuple[str, str, str, float]] = []
+        rows: list[tuple[str, str, str, float, FittedValue]] = []
         for label, font_res, _is_signer in skeleton:
-            val_text, val_size = fitted_fields[label]
-            rows.append((label, val_text, font_res, val_size))
+            fv = fitted_values[label]
+            rows.append((label, fv.text, font_res, fv.size_pt, fv))
 
         footer_size = ly["footer_size"]
         body_floor = footer_reserved_height(footer_size, pad, scale)
@@ -249,21 +255,42 @@ class LiminalKeysStamp(AppearanceContent):
         br, bg, bb = COLOR_BORDER
         ops.append(b"%g %g %g RG %g w 0 0 %g %g re S" % (br, bg, bb, border_w, w, h))
 
+        text_right = w - pad
+
+        def _metrics_font(font_res: str) -> str:
+            token = font_res.strip("/")
+            if token in ("F2", "Helvetica-Bold"):
+                return "Helvetica-Bold"
+            return "Helvetica"
+
         def _draw_row(
             label: str,
             value: str,
             font_res: str,
             val_size: float,
             label_y: float,
-        ) -> None:
+            *,
+            value_lines: tuple[str, ...] | None = None,
+        ) -> float:
             ops.append(_text_line(ly["x_label"], label_y, "/F1", label_size, COLOR_LABEL, label))
             val_y = label_y - max(0.0, (val_size - label_size) * 0.85)
-            ops.append(_text_line(ly["x_value"], val_y, font_res, val_size, COLOR_VALUE, value))
+            lines = value_lines if value_lines else (value,)
+            line_step = max(val_size * 1.12, val_size + 1.0)
+            for i, line in enumerate(lines):
+                y_line = val_y - i * line_step
+                metrics_font = _metrics_font(font_res)
+                col_w = max(8.0, text_right - ly["x_value"])
+                if ly["x_value"] + text_width(line, metrics_font, val_size) > text_right + 0.5:
+                    line = truncate_ellipsis(line, metrics_font, val_size, col_w)
+                ops.append(_text_line(ly["x_value"], y_line, font_res, val_size, COLOR_VALUE, line))
+                drawn_bottom = y_line
+            return max(0, len(lines) - 1) * line_step
 
         y = fields_top - label_size
-        for idx, (label, value, font_res, val_size) in enumerate(rows):
-            _draw_row(label, value, font_res, val_size, y)
-            y -= row_lead + (signer_extra if idx == 0 else 0.0)
+        for idx, (label, value, font_res, val_size, fv) in enumerate(rows):
+            value_lines = fv.lines if fv.lines else (tuple(value.split("\n")) if "\n" in value else None)
+            extra_lead = _draw_row(label, value, font_res, val_size, y, value_lines=value_lines)
+            y -= row_lead + (signer_extra if idx == 0 else 0.0) + extra_lead
 
         footer_w = text_width(STAMP_FOOTER_LEFT, "Helvetica", footer_size)
         footer_x = w - pad - footer_w

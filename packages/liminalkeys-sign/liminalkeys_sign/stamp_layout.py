@@ -201,6 +201,48 @@ def truncate_ellipsis(text: str, font: str, size: float, max_width: float) -> st
 class FittedValue:
     text: str
     size_pt: float
+    lines: tuple[str, ...] = ()
+
+    @property
+    def line_count(self) -> int:
+        if self.lines:
+            return len(self.lines)
+        return 1 if self.text else 0
+
+
+def _wrap_to_lines(text: str, font: str, size: float, max_width: float, max_lines: int) -> list[str]:
+    """Greedy word wrap; falls back to hard-splitting overlong tokens."""
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        trial = word if not current else f"{current} {word}"
+        if text_width(trial, font, size) <= max_width:
+            current = trial
+            continue
+        if current:
+            lines.append(current)
+            current = word
+        else:
+            lines.append(truncate_ellipsis(word, font, size, max_width))
+            current = ""
+        if len(lines) >= max_lines:
+            break
+    if current and len(lines) < max_lines:
+        if text_width(current, font, size) > max_width:
+            current = truncate_ellipsis(current, font, size, max_width)
+        lines.append(current)
+    elif current and lines:
+        tail = truncate_ellipsis(f"{lines[-1]} {current}".strip(), font, size, max_width)
+        lines[-1] = tail
+    return [
+        line
+        if text_width(line, font, size) <= max_width + 0.05
+        else truncate_ellipsis(line, font, size, max_width)
+        for line in lines[:max_lines]
+    ]
 
 
 def fit_value_in_column(
@@ -210,20 +252,33 @@ def fit_value_in_column(
     max_width: float,
     *,
     min_scale: float = MIN_FONT_SCALE,
+    max_lines: int = 2,
 ) -> FittedValue:
-    """Shrink point size down to ``min_scale``, then truncate with a single ellipsis."""
+    """Shrink point size, then wrap up to ``max_lines``, then truncate with ellipsis."""
     cleaned = text.replace("\n", " ").strip()
     if not cleaned:
         return FittedValue(cleaned, nominal_size)
     floor = max(MIN_FIELD_PT, nominal_size * min_scale)
     size = float(nominal_size)
-    while size > floor + 1e-6:
+    while size >= floor - 1e-6:
         if text_width(cleaned, font, size) <= max_width:
             return FittedValue(cleaned, size)
+        if max_lines > 1:
+            wrapped = _wrap_to_lines(cleaned, font, size, max_width, max_lines)
+            if wrapped and all(text_width(line, font, size) <= max_width + 0.05 for line in wrapped):
+                display = wrapped[0] if len(wrapped) == 1 else "\n".join(wrapped)
+                return FittedValue(display, size, tuple(wrapped))
         size -= FONT_FIT_STEP_PT
     size = max(floor, size)
     if text_width(cleaned, font, size) <= max_width:
         return FittedValue(cleaned, size)
+    if max_lines > 1:
+        wrapped = _wrap_to_lines(cleaned, font, size, max_width, max_lines)
+        if wrapped:
+            if len(wrapped) == 1:
+                one = truncate_ellipsis(wrapped[0], font, size, max_width)
+                return FittedValue(one, size, (one,))
+            return FittedValue("\n".join(wrapped), size, tuple(wrapped))
     return FittedValue(truncate_ellipsis(cleaned, font, size, max_width), size)
 
 
@@ -260,6 +315,16 @@ def truncate_cert_serial(
 
     def tw(t: str) -> float:
         return text_width(t, font, size)
+
+    if len(token) > 10:
+        edge_candidates = (
+            f"{token[:4]} {ELLIPSIS} {token[-4:]}",
+            f"{token[:4]}{ELLIPSIS}{token[-4:]}",
+            f"{token[:6]}{ELLIPSIS}{token[-6:]}",
+        )
+        for candidate in edge_candidates:
+            if tw(candidate) <= max_width:
+                return FittedValue(candidate, size)
 
     short = token[:16] + ELLIPSIS
     if tw(short) <= max_width:

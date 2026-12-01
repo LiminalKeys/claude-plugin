@@ -1,188 +1,206 @@
-# Claude plugin directory — submission checklist (Liminal Keys)
+# Claude plugin directory — Antonio click-through (Liminal Keys)
 
-Internal runbook for **Liminal Keys** on Anthropic’s software directory. **Do not submit** until Antonio signs off. This agent does **not** open the portal or submit listings.
+Internal runbook for submitting **one** directory listing: the **plugin bundle** in [LiminalKeys/claude-plugin](https://github.com/LiminalKeys/claude-plugin). The plugin already ships the remote MCP connector via root `.mcp.json` (`https://mcp.liminalkeys.com/mcp`). **Do not** open a second “MCP connector” submission unless Anthropic asks for it during review.
 
-**Repo:** [LiminalKeys/claude-plugin](https://github.com/LiminalKeys/claude-plugin) (plugin folder = repository root)  
-**Status (2026-11-29):** Engineering-ready for portal **Validate**; owner steps below remain.
+**Do not submit** until you are ready. Do not put credentials in this repo.
 
-## Anthropic source-of-truth docs
+**Submit from:** commit on **`main`** with **`plugin.json` `version`: `0.1.16`** (or newer release tag) after merging the stamp page-fit fix.
+
+## Official docs (re-checked 2026-12-01)
 
 | Topic | URL |
 | --- | --- |
-| Publish overview (two submission kinds) | [Publish to the directory](https://claude.com/docs/directory/publish) |
-| Developer portal | **https://claude.ai/directory/manage** |
-| Submit plugin (GitHub bundle) | [Submit your plugin](https://claude.com/docs/plugins/submit) |
-| Plugin pre-submission checklist | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
-| Plugin structure reference | [Plugin structure and testing](https://claude.com/docs/plugins/build) |
-| Package plugin + connector | [Decide what to include — package and list](https://claude.com/docs/connectors/building/what-to-build#package-and-list-the-plugin) |
-| Submit MCP connector | [Submit a connector to the directory](https://claude.com/docs/connectors/building/submission) |
-| Connector review criteria | [Connector pre-submission checklist](https://claude.com/docs/connectors/building/review-criteria) |
-| Connector OAuth | [Authentication for connectors](https://claude.com/docs/connectors/building/authentication) |
-| Directory terms / policy | [Anthropic Software Directory Terms](https://www.anthropic.com/legal/software-directory-terms) · [Policy](https://www.anthropic.com/legal/software-directory-policy) |
-| Escalations | `directory@anthropic.com` (plugins) · `mcp-review@anthropic.com` (connectors) |
-
-**Required dual submission:** List the **plugin bundle** and the **MCP connector** separately, even though the plugin ships `.mcp.json` pointing at the same server. Pairing gives organization dashboard, connector auth settings, and avoids duplicate tool UX when both listings are live.
+| Developer portal | [https://claude.ai/directory/manage](https://claude.ai/directory/manage) |
+| Submit plugin | [Submit your plugin](https://claude.com/docs/plugins/submit) |
+| Pre-submission checks | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
+| Plugin layout | [Plugin structure and testing](https://claude.com/docs/plugins/build) |
+| Directory policy | [Software Directory Policy](https://www.anthropic.com/legal/software-directory-policy) · [Terms](https://www.anthropic.com/legal/software-directory-terms) |
+| Escalation | `directory@anthropic.com` |
 
 ---
 
-## What engineering has ready
+## Engineering status (what blocks vs holds)
 
-### Plugin manifest and marketplace
+### Ready (no code changes needed for portal Validate)
 
-| Check | Status | Evidence |
-| --- | --- | --- |
-| `.claude-plugin/plugin.json` at repo root | Ready | `name`: `liminal-keys`, `version`: `0.1.13`, Apache-2.0 |
-| `README.md` ≥ 40 words (prose), data handling disclosed | Ready | `README.md` — install, MCP OAuth, data flows, legal |
-| `LICENSE` at repo root | Ready | Apache-2.0 |
-| Listing icon | Ready | `logo.png` (~27 KiB) · `icon`: `./logo.png` |
-| Documentation / support / legal URLs (HTTPS) | Ready | `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl` in `plugin.json` |
-| Directory contact email | Ready | `author.email`: **liminal-keys-support@liminalkeys.com** |
-| Marketplace manifest (Claude Code sideload) | Ready | `.claude-plugin/marketplace.json` — not validated by directory portal but used for `LiminalKeys/claude-plugin` installs |
-| Format-agnostic listing copy | Ready | `description` / marketplace text emphasize hash signing and custody, not PDF-only |
-
-### MCP wiring in the plugin (no server code changes in this repo)
-
-| Check | Status | Evidence |
-| --- | --- | --- |
-| Remote HTTP MCP URL | Ready | `.mcp.json` → `https://mcp.liminalkeys.com/mcp` (`type`: `http`) |
-| No secrets in shipped MCP config | Ready | URL-only; API key pattern documented in README for non-OAuth hosts only |
-| OAuth authorization server (production) | Ready (hosted) | Issuer **https://mcp.liminalkeys.com/oauth** (facade + DCR default on Liminal Keys MCP — see `liminal-keys` `src/mcp/oauth/README.md`) |
-| Claude redirect URI allowlist | Ready (hosted) | `https://claude.ai/api/mcp/auth_callback` + Claude Code loopback |
-
-### Skills
-
-| Check | Status | Evidence |
-| --- | --- | --- |
-| Skill folder layout | Ready | `skills/liminalkeys-sign/SKILL.md` + `bin/liminal-sign` + offline `wheels/` |
-| Valid YAML front matter (`name`, `description` text) | Ready | `skills/liminalkeys-sign/SKILL.md` |
-| Skill teaches full signing workflow | Ready | MCP `list_certificates` → `get_certificate_chain` → `prepare` → `sign_hash` → `finish` |
-| No top-level `bin/` (blocks claude.ai install) | Ready | Wrapper only under `skills/liminalkeys-sign/bin/` |
-
-### MCP server (connector listing; `liminal-keys` repo)
-
-| Check | Status | Evidence |
-| --- | --- | --- |
-| Tool `title` + `readOnlyHint` / `destructiveHint` on every tool | Ready | `liminal-keys` `createMcpServer.ts` + tests |
-| HTTPS production endpoint | Ready | `https://mcp.liminalkeys.com/mcp` |
-| Separate read vs write tools | Ready | List/chain read-only; `sign_hash` destructive; `timestamp` write non-destructive |
-| Prompt-injection-safe tool descriptions | Ready | Descriptions state behavior, not Claude steering (reviewer pass still required) |
-
-### Expected portal “holds” (not blockers)
-
-| Finding | Why |
+| Item | Value |
 | --- | --- |
-| Bundled binary wheels under `skills/liminalkeys-sign/wheels/` | Directory holds uninspectable binaries; wheels are required for offline sandbox signing |
-| `liminal-sign` shell wrapper executes bundled Python wheel | “Scripts the validator couldn’t follow” — mitigated by readable shell + documented paths in README |
-| `packages/liminalkeys-sign/` dev tree in same repo | Source for wheels and CI; not loaded at runtime beyond shipped skill |
-
----
-
-## Gaps before submit
-
-| Gap | Owner | Notes |
-| --- | --- | --- |
-| Portal **Validate** on latest `main` commit | Antonio | After this PR merges: **Plugin bundle** → repo `LiminalKeys/claude-plugin`, plugin path blank (root), branch `main` |
-| GitHub connected with **push** access to repo | Antonio | Required to submit/publish; Validate on public repo may skip until submit |
-| Claude GitHub App on repo (if validating while private) | Antonio | Portal private-repo scan + source-upload consent |
-| Make repository **public** before publish | Antonio | Allowed private through review; publish blocked while private |
-| **Second submission:** MCP connector | Antonio | Same portal → **MCP connector** → URL `https://mcp.liminalkeys.com/mcp` |
-| OAuth method in connector portal | Antonio | **Prefer `oauth_dcr`** (matches facade `registration_endpoint` at `https://mcp.liminalkeys.com/oauth`). Legacy **`oauth_anthropic_creds`** optional if Entra client `e2b6c883-dfa7-426e-81d9-e672218cec78` + secret still used — coordinate with infra (`liminal-keys` MCP OAuth README). Do not change MCP server code for this checklist. |
-| Exercise every tool in Claude (custom connector + plugin Connectors tab) | Antonio | Portal **Test & launch** attestation |
-| Reviewer **test account** + agent connection + signing cert | Antonio | Dedicated workspace user; policy allowing agent; cert for `sign_hash`; auth path without Antonio’s production identity |
-| Pair plugin listing with connector listing | Antonio | After both submissions exist, link in portal per Anthropic pairing flow |
-| Push webhook for version updates | Antonio | Admin on GitHub repo; optional “Check for new commits” fallback |
-| Paid Claude plan + submit permission | Antonio | Pro/Max/Ultra self-serve; Team/Enterprise Owner or Directory role |
-
----
-
-## Submission form: exact URL and proposed answers
-
-**Portal:** [https://claude.ai/directory/manage](https://claude.ai/directory/manage) → **Submit new**
-
-### A. Plugin bundle
-
-| Step / field | Proposed value |
-| --- | --- |
-| Submission type | **Plugin bundle** |
-| Repository | `LiminalKeys/claude-plugin` or `https://github.com/LiminalKeys/claude-plugin` |
-| Plugin path | *(empty — manifest at repo root)* |
-| Tracked branch / tag | `main` |
-| Listing name (`displayName`) | **Liminal Keys** |
-| Short description (`description` in manifest) | *See `plugin.json`* — hash/custody-first copy |
-| Icon | From manifest: `./logo.png` |
+| Repository | `LiminalKeys/claude-plugin` (public) |
+| Plugin folder | Repository **root** (`.claude-plugin/plugin.json` at root) |
+| Plugin `name` | `liminal-keys` |
+| `displayName` | Liminal Keys |
+| Bundled MCP | `.mcp.json` → `https://mcp.liminalkeys.com/mcp`, `type: http`, no secrets |
+| OAuth (production) | Users **Connect** on plugin **Connectors** tab; authorization server **`https://mcp.liminalkeys.com/oauth`** (Liminal Keys MCP OAuth facade + DCR; no client secret in the plugin) |
+| Icon | `logo.png` (~27 KiB), `icon`: `./logo.png` |
+| License | Apache-2.0 (`LICENSE` at root) |
+| README | `README.md` (install, data flows, legal — directory uses it as listing body) |
+| Privacy | `https://www.liminalkeys.com/privacy` (`privacyPolicyUrl`) |
+| Terms | `https://www.liminalkeys.com/terms` (`termsOfServiceUrl`) |
 | Documentation | `https://www.liminalkeys.com/docs/agents/claude/` |
-| Privacy | `https://www.liminalkeys.com/privacy` |
-| Terms | `https://www.liminalkeys.com/terms` |
-| Support | `https://www.liminalkeys.com/docs/agents/` · **liminal-keys-support@liminalkeys.com** |
-| Compliance contact email | **liminal-keys-support@liminalkeys.com** |
-| **Data handling** (typical answers — confirm with counsel) | **Reads** user-provided files/digests and certificate metadata; **sends** digests, labels, nonces, and optional approval previews to **Liminal Keys MCP** (`mcp.liminalkeys.com`); **does not** store signing keys in the plugin; retention per [Privacy Policy](https://www.liminalkeys.com/privacy); **not** intended for under-18 |
-| Acknowledgements | All four directory checkboxes on Compliance step |
-| New versions | **GitHub push webhook** (default) |
-| Auto-publish | Start with Anthropic reviewer publishes each version (default); revisit after first approval |
+| Support page | `https://www.liminalkeys.com/docs/agents/` |
+| Support email | **liminal-keys-support@liminalkeys.com** (`author.email` + compliance step) |
+| Stamp overflow fix | **0.1.16** — CropBox/MediaBox clamp (same class of fix as liminal-keys ChatGPT path) |
 
-### B. MCP connector (separate submission)
+### Expected reviewer **holds** (submit anyway; explain in review if asked)
 
-| Step / field | Proposed value |
+| Hold | Why |
 | --- | --- |
-| Submission type | **MCP connector** |
-| Connection | **Universal URL** → `https://mcp.liminalkeys.com/mcp` |
-| Server name | **Liminal Keys** (≤ 100 chars) |
-| One-liner (≤ 200 chars) | **Sign document digests with certificates in Liminal Keys custody. Private keys never leave Liminal Keys.** |
-| Description (≤ 2000 chars) | Sign documents and files using your organization’s certificates. Claude sends only cryptographic digests and metadata to Liminal Keys; private keys stay in custody. Workspace policy and mobile approval can gate each signature. Includes tools to list certificates, fetch chains, sign a hash, and optionally timestamp. PDF signing in Claude uses the companion plugin skill for prepare/finish. Legal effect depends on your certificate and jurisdiction. |
-| Categories | Productivity · Developer tools (pick closest fit in portal) |
-| Documentation URL | `https://www.liminalkeys.com/docs/agents/claude/` |
-| Privacy policy URL | `https://www.liminalkeys.com/privacy` |
-| Support contact | **liminal-keys-support@liminalkeys.com** |
-| Company | **Liminal Keys, S.L.** · `https://www.liminalkeys.com` |
-| Authentication | **Required** · **OAuth 2.0** · **Dynamic Client Registration** (facade at `https://mcp.liminalkeys.com/oauth`) *or* **Anthropic-held client credentials** if still on Entra confidential client per infra runbook |
-| Allowed link URIs | Optional — only if MCP App / `ui/open-link` added later; today none required |
-| Data handling | Underlying API is **first-party** Liminal Keys; handles **personal data** (document metadata/digests); no health data; no sponsored content |
-| Test & launch | Confirm all tools tested via MCP Inspector and Claude custom connector / plugin Connectors tab |
-| Compliance | All seven connector acknowledgements |
+| Bundled wheels under `skills/liminalkeys-sign/wheels/` | Offline CPython deps; binary inspection hold |
+| `skills/liminalkeys-sign/bin/liminal-sign` shell wrapper | Invokes bundled wheel; “Scripts the validator couldn’t follow” |
+| `packages/liminalkeys-sign/` in repo | Dev source + CI; not runtime except via wheel |
 
-### Test account package (for Verified / reviewer email)
+### Not blockers today
 
-Provide when Anthropic requests access (do not paste secrets in the portal body):
-
-| Item | Proposed content |
+| Item | Note |
 | --- | --- |
-| Login | Liminal Keys CIAM — same IdPs as Console (Google / Apple / Microsoft work or school / email OTP) via OAuth **Connect** on plugin **Connectors** tab |
-| Pre-requisites | Console account; **AI agent** connection; **policy rule** allowing that agent; **signing certificate** imported or issued |
-| Suggested test flow | 1) Connect MCP 2) `list_certificates` 3) upload small PDF 4) skill `prepare` → `sign_hash` (approval if required) → `finish` 5) verify signed output |
-| Support if blocked | **liminal-keys-support@liminalkeys.com** |
+| Separate MCP connector listing | **Skip** — Antonio’s decision: single plugin listing only |
+| Repo already public | No “publish needs public repository” gate for this repo |
 
 ---
 
-## Steps only Antonio can do (ordered)
+## Portal walkthrough — copy/paste for Antonio
 
-1. Merge this checklist PR and confirm **CI green** on `main`.
-2. Sign in to **claude.ai** with a plan/org that can submit; **connect GitHub** with push access to `LiminalKeys/claude-plugin`.
-3. Open **https://claude.ai/directory/manage** → **Submit new** → **Plugin bundle** → enter repo → **Validate** → fix any blocking findings → submit for review (do not publish until approved).
-4. Repeat **Submit new** → **MCP connector** for `https://mcp.liminalkeys.com/mcp` → complete listing/auth/data steps → submit (do not publish until approved).
-5. Configure connector **OAuth** (DCR vs Anthropic-held Entra client) with infra owner; smoke-test **Connect** from plugin and as standalone connector.
-6. Provision **reviewer test workspace** (agent + cert + policy); respond to reviewer email with access steps.
-7. When prompted, make GitHub repo **public**; complete **GitHub App** / webhook setup; **Publish** passing versions.
-8. Pair connector + plugin listings in the portal when both exist.
+### 0. Prerequisites (before [directory/manage](https://claude.ai/directory/manage))
 
----
+1. **Claude plan:** Pro, Max, Ultra, or Team/Enterprise **Owner** (or member with Directory permission on Enterprise).
+2. **GitHub:** Sign in to claude.ai with the org you will submit under → connect GitHub → account must **push** to `LiminalKeys/claude-plugin`.
+3. **Optional:** Install Claude Code and run `claude plugin validate ./` from the parent of a local clone (portal runs stricter checks).
+4. **Merge target:** Ensure `main` includes **0.1.16** (stamp page-fit) and this checklist.
 
-## Local validation (optional, before push)
+### 1. Open submission
 
-From the parent of the plugin folder (requires Claude Code CLI):
+1. Go to [https://claude.ai/directory/manage](https://claude.ai/directory/manage).
+2. **Submit new**.
+3. **What would you like to submit?** → **Plugin bundle** (not “MCP connector”).
 
-```bash
-claude plugin validate ./claude-plugin
-claude plugin validate ./claude-plugin --strict
+### 2. Source
+
+| Field | Enter |
+| --- | --- |
+| **Repository** | `LiminalKeys/claude-plugin` |
+| **Plugin path** | *(leave empty)* |
+| **Branch or tag** | `main` *(or a release tag e.g. `v0.1.16` after tagging)* |
+
+1. **Validate** → fix any **Blocking** findings in the repo → push → **Re-validate** on the same form (validation is commit-specific).
+2. Continue only when there are no Blocking results.
+
+### 3. Listing details (from manifest + README; edit repo if wrong)
+
+| Portal / listing field | Proposed text |
+| --- | --- |
+| **Display name** | Liminal Keys |
+| **Short description** (`plugin.json` `description`) | Sign documents and files in Claude with your organization's certificates. Only the hash leaves the chat; private keys stay in Liminal Keys. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported. |
+| **Documentation URL** | `https://www.liminalkeys.com/docs/agents/claude/` |
+| **Privacy policy URL** | `https://www.liminalkeys.com/privacy` |
+| **Terms URL** | `https://www.liminalkeys.com/terms` |
+| **Support URL** | `https://www.liminalkeys.com/docs/agents/` |
+| **Homepage** | `https://www.liminalkeys.com` |
+| **Publisher** | Liminal Keys |
+| **Icon** | From repo `logo.png` (via manifest `icon`) |
+
+### 4. Data handling (suggested answers — confirm with counsel)
+
+| Question | Suggested answer |
+| --- | --- |
+| Reads/stores personal data? | **Yes** — user-uploaded files and digests; certificate metadata; optional approval preview images for PDFs. |
+| Sends data outside declared connectors? | **No** beyond the bundled Liminal Keys MCP (`mcp.liminalkeys.com`) and the user’s Claude/Anthropic provider for chat/sandbox. |
+| Data retention | Per [Privacy Policy](https://www.liminalkeys.com/privacy) on Liminal Keys service; plugin does not persist signing keys. |
+| Intended for under 18? | **No** |
+
+### 5. Compliance
+
+| Field | Value |
+| --- | --- |
+| **Contact email** | liminal-keys-support@liminalkeys.com |
+| **Acknowledgements** | Check all four (directory terms, policy, accurate listing, maintain security). |
+
+### 6. Review and submit
+
+| Setting | Recommendation |
+| --- | --- |
+| **How new versions reach the directory** | **GitHub push webhook** (default) + scheduled check |
+| **Auto-publish passing versions** | Leave default (reviewer publishes first version) unless Anthropic offers auto-publish after approval |
+| **Submit for review** | Only when happy with Validate + checklist |
+
+After submit: install **Claude GitHub App** on the repo if prompted; **Set up push updates** (needs GitHub admin).
+
+### 7. MCP / OAuth (no extra portal listing — user Connect flow)
+
+The plugin ships `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "liminal-keys": {
+      "type": "http",
+      "url": "https://mcp.liminalkeys.com/mcp"
+    }
+  }
+}
 ```
 
-The portal **Validate** button runs additional directory rules (README, license, scans) beyond the CLI.
+**What reviewers/users do in Claude:**
+
+1. Add plugin from directory (after publish).
+2. Open plugin **Connectors** tab → **Connect** (do **not** also add a duplicate custom Liminal Keys connector in global settings).
+3. OAuth via **`https://mcp.liminalkeys.com/oauth`** (DCR; Claude redirect `https://claude.ai/api/mcp/auth_callback`).
+
+**Portal note:** Anthropic docs describe an optional *separate* MCP connector listing for dashboard/metrics. Liminal Keys is submitting **plugin only**; bundled MCP is declared in the plugin repo and README.
 
 ---
 
-## Related assets (out of scope for this repo)
+## Reviewer test account (Antonio prepares — never commit secrets)
 
-| Asset | Location |
+Provide access **only** when Anthropic emails or the portal asks (Test & launch / Verified review).
+
+### Workspace to provision
+
+| Item | Requirement |
 | --- | --- |
-| MCP server implementation & OAuth facade | `liminal-keys` repository — `src/mcp/` |
-| Marketing / agent docs | `https://www.liminalkeys.com/docs/agents/claude/` |
-| ChatGPT directory checklist (separate product) | `liminal-keys/docs/internal/chatgpt-plugin-submission-checklist.md` |
+| **Tenant** | Liminal Keys **complimentary / beta** plan workspace used for directory review (not Antonio’s personal production tenant) |
+| **Sign-in** | Same CIAM flow as Console (Google, Apple, Microsoft work/school, or email OTP) |
+| **Agent** | One **AI agent** connection created in Console → **AI agents** |
+| **Policy** | Console → **Policy rules**: rule allowing that agent (e.g. allow or require approval) → **Apply policy** |
+| **Certificate** | Test signing certificate imported or issued in Console, usable by that agent |
+| **Sample PDF** | Small non-sensitive PDF (e.g. 1–2 page contract sample) Antonio attaches in chat for the test |
+
+### Steps for the reviewer (send as numbered instructions)
+
+1. Install **Liminal Keys** plugin from the submission preview or directory draft.
+2. Enable **code execution** in Claude if prompted for the signing skill.
+3. Plugin **Connectors** → **Connect** → sign in with the **dedicated review account** you provide.
+4. If prompted, select the **review agent** connection.
+5. Upload the **sample PDF**.
+6. Prompt: *Sign this PDF with my Liminal Keys certificate and show a brief validation summary.*
+7. Expected: visible Liminal Keys stamp **fully inside page margins** (0.1.16 page-fit); signed PDF downloadable; `sign_hash` completes (approval flow only if policy requires it).
+
+### What to send Anthropic (secure channel only)
+
+- Review account login method (e.g. “email OTP to …” or IdP you enable for that user).
+- Console URL: `https://console.liminalkeys.com`
+- Which agent connection name/GUID to pick.
+- Note that MFA/SMS should be disabled or reachable for reviewers if you use OTP.
+- Support contact: **liminal-keys-support@liminalkeys.com**
+
+---
+
+## Gaps only Antonio can close
+
+| Step | Owner |
+| --- | --- |
+| Create complimentary/beta review tenant + agent + cert + policy | Antonio |
+| Portal Validate → Submit for review → Publish | Antonio |
+| Connect GitHub + Claude GitHub App + webhook | Antonio |
+| Respond to reviewer holds (wheels/shell scripts) with README + this doc | Antonio |
+| Email `directory@anthropic.com` if duplicate-submission or org mismatch | Antonio |
+
+---
+
+## Version / ref to submit
+
+| Ref | When |
+| --- | --- |
+| **`main` @ `0.1.16`** | After PR merge + tag `v0.1.16` (recommended tracked ref) |
+| **Tag `v0.1.16`** | Optional tracked branch/tag in portal for immutable review snapshot |
+
+Bundled helper: `liminalkeys-sign` **0.1.16** wheel in `skills/liminalkeys-sign/wheels/`.

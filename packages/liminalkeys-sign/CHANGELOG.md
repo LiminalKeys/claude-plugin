@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.16 (2026-11-29)
+
+- **Visible stamp placement**: anchor inside CropBox ∩ MediaBox with margin; respect page `/Rotate`; clamp widget rect so the stamp never extends past the page edge (fixes clipped appearance on A4).
+- **Stamp text fit**: wrap long Signed-by / Reason values to two lines; serial shows `ABCD … WXYZ` when needed; final guard keeps glyphs inside the appearance box.
+- Marketplace/plugin manifests **0.1.16**; bundled skill wheel synced.
+
 ## 0.1.13 (2026-11-22)
 
 - **Visible stamp value column**: measure Signed by / Reason / Issuer / Serial text with Adobe Helvetica AFM widths (WinAnsi path); shrink row font down to 70% before truncating with a single ellipsis so long names (e.g. `PERONA REQUENA ALMUDENA`) no longer clip past the plate edge.
