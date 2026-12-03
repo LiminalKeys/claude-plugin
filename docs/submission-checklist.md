@@ -153,33 +153,20 @@ The plugin ships `.mcp.json`:
 
 Provide access **only** when Anthropic emails or the portal asks (Test & launch / Verified review).
 
-### Workspace to provision
+**Canonical steps (approved Dec 3 2026):** [liminal-keys `docs/internal/directory-reviewer-setup-notes.md`](https://github.com/LiminalKeys/liminal-keys/blob/main/docs/internal/directory-reviewer-setup-notes.md) — **Claude** section. Do **not** put passwords or secrets in this repo; portal forms and the vault only.
 
-| Item | Requirement |
-| --- | --- |
-| **Tenant** | Liminal Keys **complimentary / beta** plan workspace used for directory review (not Antonio’s personal production tenant) |
-| **Sign-in** | Same CIAM flow as Console (Google, Apple, Microsoft work/school, or email OTP) |
-| **Agent** | One **AI agent** connection created in Console → **AI agents** |
-| **Policy** | Console → **Policy rules**: rule allowing that agent (e.g. allow or require approval) → **Apply policy** |
-| **Certificate** | Test signing certificate imported or issued in Console, usable by that agent |
-| **Sample PDF** | Small non-sensitive PDF (e.g. 1–2 page contract sample) Antonio attaches in chat for the test |
+Reviewers use **their own** Microsoft, Google, or Apple account and self-serve a free beta workspace (steps 1–8 in that doc). **Step 9:** start a new chat and ask:
 
-### Steps for the reviewer (send as numbered instructions)
+`Create a one-page PDF test document, then sign it with my Liminal Keys certificate and show a brief validation summary.`
 
-1. Install **Liminal Keys** plugin from the submission preview or directory draft.
-2. Enable **code execution** in Claude if prompted for the signing skill.
-3. Plugin **Connectors** → **Connect** → sign in with the **dedicated review account** you provide.
-4. If prompted, select the **review agent** connection.
-5. Upload the **sample PDF**.
-6. Prompt: *Sign this PDF with my Liminal Keys certificate and show a brief validation summary.*
-7. Expected: visible Liminal Keys stamp **fully inside page margins** (0.1.16 page-fit); signed PDF downloadable; `sign_hash` completes (approval flow only if policy requires it).
+Uploading their own short non-sensitive PDF is the **fallback** if the assistant does not create a file.
+
+**Success:** signed PDF with visible Liminal Keys stamp on the last page; Console **Sign audit** shows an allowed sign; self-signed “not trusted” in PDF readers is expected.
 
 ### What to send Anthropic (secure channel only)
 
-- Review account login method (e.g. “email OTP to …” or IdP you enable for that user).
-- Console URL: `https://console.liminalkeys.com`
-- Which agent connection name/GUID to pick.
-- Note that MFA/SMS should be disabled or reachable for reviewers if you use OTP.
+- Link or paste the **Claude** steps from `directory-reviewer-setup-notes.md` (no passwords).
+- Console signup: `https://console.liminalkeys.com/?signup=1`
 - Support contact: **liminal-keys-support@liminalkeys.com**
 
 ---
