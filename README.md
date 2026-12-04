@@ -6,7 +6,9 @@ This repository is the official Claude plugin (`LiminalKeys/claude-plugin`). Pri
 
 Liminal Keys also supports separate **app and code signing** (Mac, Xcode, CI) — see [app & code signing docs](https://www.liminalkeys.com/docs/app-signing/). Agent setup: [Sign with Claude](https://www.liminalkeys.com/docs/agents/claude/).
 
-**Version:** 0.1.16 (bundles the `liminalkeys-sign` skill with offline CPython 3.12/3.13 wheels on Linux x86_64)  
+**Version:** 0.1.17 (bundles the `liminalkeys-sign` skill with offline CPython 3.12/3.13 wheels on Linux x86_64)  
+
+**Anthropic plugin directory:** the compliant MCP-only bundle lives in [`directory/`](directory/) (portal **plugin path** `directory`). This repository root stays the full marketplace build with PDF prepare/finish.
 **License:** Apache-2.0  
 **Publisher:** Liminal Keys · https://www.liminalkeys.com · Operated by Liminal Keys, SL ([Legal notice](https://www.liminalkeys.com/legal-notice))
 
@@ -59,7 +61,7 @@ After upgrading the plugin, clear a stale CLI cache if needed:
 
 ```bash
 rm -rf "${LIMINALKEYS_SIGN_CACHE:-$HOME/.cache/liminalkeys-sign}"
-liminal-sign --version   # expect 0.1.16
+liminal-sign --version   # expect 0.1.17
 ```
 
 ## Connect
@@ -120,23 +122,7 @@ We do not promise that a signature is equivalent to a handwritten signature, or 
 
 ## Optional API key (hosts without MCP OAuth)
 
-Some clients do not support MCP OAuth yet. Create an `lkag_…` agent API key in Console → **AI agents** and add it locally — **one auth mode per request**. Do not put placeholders in the shipped `.mcp.json`; merge headers in your user or project MCP config:
-
-```json
-{
-  "mcpServers": {
-    "liminal-keys": {
-      "type": "http",
-      "url": "https://mcp.liminalkeys.com/mcp",
-      "headers": {
-        "x-api-key": "${LIMINAL_KEYS_AGENT_API_KEY}"
-      }
-    }
-  }
-}
-```
-
-Set `LIMINAL_KEYS_AGENT_API_KEY` in your environment before starting Claude. Never commit real keys.
+Default auth is **Connect** on the plugin **Connectors** tab. When MCP OAuth is unavailable, set **Agent API key (optional)** in plugin settings to an `lkag_…` key from Console → **AI agents** (`plugin.json` `userConfig`, sensitive). Use one auth mode per request. Never commit real keys.
 
 ## Beta and disclaimer
 
