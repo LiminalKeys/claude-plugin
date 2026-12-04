@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-sign"
 description: "Sign file digests with certificates in Liminal Keys custody via MCP (hash-only signing; bundled PDF prepare/finish when needed — private keys never in the sandbox)."
-version: "0.1.16"
+version: "0.1.17"
 ---
 
 # Liminal Keys hash signing (Claude skill)
@@ -14,7 +14,7 @@ Sign a **SHA-256 digest** with a **certificate in Liminal Keys custody**. Privat
 export SKILL_DIR="<folder containing this file>"
 chmod +x "$SKILL_DIR/bin/liminal-sign"
 export PATH="$SKILL_DIR/bin:$PATH"
-liminal-sign --version   # must print liminalkeys-sign 0.1.16
+liminal-sign --version   # must print liminalkeys-sign 0.1.17
 ```
 
 `liminal-sign` installs the bundled wheel into a **content-addressed cache** under `~/.cache/liminalkeys-sign` (override with `LIMINALKEYS_SIGN_CACHE`). The cache key includes the wheel SHA-256 — **do not** run `pip install liminalkeys-sign` from PyPI or hand-roll a venv unless `liminal-sign` is missing from the skill folder.
@@ -134,6 +134,6 @@ Then re-run the signing flow from step 1.
 | Different corner / page | `--stamp-anchor …` / `--stamp-page …` |
 | Reason on stamp | `--stamp-reason "…"` (or use `--document-label`) |
 | Locale / timezone | `--stamp-locale de-DE` / `--stamp-timezone Europe/Madrid` |
-| Custom logo instead of LK watermark | `--stamp-logo path.png` |
+| Custom logo instead of LK watermark | `--stamp-logo` plus a local image path you choose |
 
 See `INSTALL.md` for uploading this skill and MCP connector setup.

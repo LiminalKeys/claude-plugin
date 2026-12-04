@@ -16,6 +16,16 @@ jobs:
       - name: Check workflow runs-on labels
         run: python scripts/ci/check_runner_policy.py
 
+  directory-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Directory bundle file allowlist
+        run: python scripts/ci/check_directory_bundle.py
+
   liminalkeys-sign:
     runs-on: ubuntu-latest
     steps:
@@ -46,4 +56,4 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x skills/liminalkeys-sign/bin/liminal-sign
-          skills/liminalkeys-sign/bin/liminal-sign --version | grep -F '0.1.16'
+          skills/liminalkeys-sign/bin/liminal-sign --version | grep -F '0.1.17'

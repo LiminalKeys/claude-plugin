@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17 (2026-12-04)
+
+- Plugin **0.1.17**: `directory/` MCP-only bundle for Anthropic directory (non-Verified allowlist); marketplace root unchanged; manifest `userConfig` for optional agent API key; icon at `.claude-plugin/icon.png`; removed root `AGENTS.md`.
+
 ## 0.1.16 (2026-11-29)
 
 - **Visible stamp placement**: anchor inside CropBox ∩ MediaBox with margin; respect page `/Rotate`; clamp widget rect so the stamp never extends past the page edge (fixes clipped appearance on A4).

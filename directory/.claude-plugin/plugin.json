@@ -1,0 +1,23 @@
+{
+  "name": "liminal-keys",
+  "displayName": "Liminal Keys",
+  "version": "0.1.17",
+  "description": "Sign documents and files in Claude with your organization's certificates. Only the hash leaves the chat; private keys stay in Liminal Keys. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported.",
+  "author": {
+    "name": "Liminal Keys",
+    "email": "liminal-keys-support@liminalkeys.com",
+    "url": "https://www.liminalkeys.com"
+  },
+  "license": "Apache-2.0",
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.liminalkeys.com/privacy",
+  "termsOfServiceUrl": "https://www.liminalkeys.com/terms",
+  "userConfig": {
+    "agentApiKey": {
+      "type": "string",
+      "title": "Agent API key (optional)",
+      "description": "Only when MCP OAuth Connect is unavailable: paste an lkag_… key from Console → AI agents. Leave blank to use Connect on the Connectors tab.",
+      "sensitive": true
+    }
+  }
+}
