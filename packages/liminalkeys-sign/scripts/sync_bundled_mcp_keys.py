@@ -12,9 +12,13 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parents[1]
 DATA = ROOT / "src" / "liminalkeys_sign" / "data"
 JWKS_PATH = DATA / "liminalkeys-mcp-keys.json"
 TRUST_PATH = DATA / "liminalkeys_mcp_trust.json"
+DIRECTORY_JWKS_PATH = (
+    REPO / "directory" / "skills" / "liminalkeys-mcp" / "liminalkeys-mcp-keys.json"
+)
 
 DEFAULT_URLS = (
     "https://mcp.liminalkeys.com/.well-known/liminalkeys-mcp-keys.json",
@@ -92,6 +96,9 @@ def main() -> int:
 
     write_json(JWKS_PATH, jwks)
     write_json(TRUST_PATH, trust)
+    if DIRECTORY_JWKS_PATH.parent.is_dir():
+        write_json(DIRECTORY_JWKS_PATH, jwks)
+        print(f"Updated {DIRECTORY_JWKS_PATH.relative_to(REPO)}")
     print(f"Updated {JWKS_PATH.relative_to(ROOT)} and {TRUST_PATH.relative_to(ROOT)}")
     return 0
 

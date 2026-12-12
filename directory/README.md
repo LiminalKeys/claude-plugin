@@ -1,40 +1,34 @@
 # Liminal Keys (plugin directory bundle)
 
-**Liminal Keys** lets Claude sign file digests with certificates you control in Liminal Keys. Policy and phone approval can gate each signature. Private keys never enter Claude or this plugin.
+**Liminal Keys** lets Claude sign file digests with certificates you control in Liminal Keys. Workspace rules and phone approval can gate each signature. Private keys never enter Claude or this plugin.
 
-This folder (`directory/`) is the **Anthropic plugin directory** bundle for organizations that are not yet **Verified**. It contains only Markdown, text, JSON, and listing images. It ships the remote MCP server and a skill for hash signing over MCP.
+This folder is the **Anthropic plugin directory** bundle for organizations that are not yet **Verified**. It contains only Markdown, text, JSON, and listing images. It ships the remote MCP connector and a skill for hash signing over MCP.
 
-**Version:** 0.1.17  
+**Version:** 0.1.19  
 **License:** Apache-2.0  
-**Publisher:** Liminal Keys · https://www.liminalkeys.com
+**Publisher:** Liminal Keys
 
-## Install
+## Getting started
 
-1. Add the plugin from the Claude plugin directory after it is published (or validate this folder path in the developer portal).
-2. Open **Connectors** and **Connect** with Liminal Keys (Google, Apple, Microsoft work or school, or email code).
-3. Do not duplicate a custom Liminal Keys connector in global settings.
+After the plugin is published in the Claude plugin directory, add **Liminal Keys** from the directory listing. Open the plugin **Connectors** tab and complete **Connect** with Liminal Keys (Google, Apple, Microsoft work or school, or email code). Do not add a duplicate Liminal Keys connector in Claude global **Connectors**.
 
-Portal **plugin path:** `directory` (repository `LiminalKeys/claude-plugin`).
+Validate or preview this bundle in the developer portal with repository **LiminalKeys/claude-plugin** and plugin path **directory**.
 
 ## What this bundle includes
 
-- `.mcp.json` → `https://mcp.liminalkeys.com/mcp` (OAuth **Connect**; no secrets in the repo)
-- Skill `liminalkeys-mcp` for `list_certificates`, `get_certificate_chain`, `sign_hash`, and optional `timestamp`
+- Remote MCP signing endpoint (OAuth **Connect**; no secrets in the repo)
+- Skill **liminalkeys-mcp** for `list_certificates`, `get_certificate_chain`, `sign_hash`, and optional `timestamp`
 
 ## PDF visible stamp
 
-Directory policy does not allow the bundled offline `liminalkeys-sign` helper (Python wheels and binaries). PDF PAdES with the branded Liminal Keys stamp needs the **full marketplace plugin** at the repository root; see https://www.liminalkeys.com/docs/agents/claude/.
-
-## Optional API key
-
-Default auth is **Connect** on the Connectors tab. If your client cannot use MCP OAuth yet, set **Agent API key (optional)** in plugin settings to an `lkag_…` key from Console → AI agents. Do not commit keys.
+Anthropic directory rules for non-Verified publishers do not allow the bundled offline PDF helper (Python wheels and binaries). PDF PAdES with the branded Liminal Keys stamp requires the full marketplace build at the repository root; contact support for documentation on that path.
 
 ## Data
 
-File bytes stay in the sandbox except the **digest**, **certificate id**, **label**, and **nonce** sent to MCP. See the [privacy policy](https://www.liminalkeys.com/privacy) and [terms](https://www.liminalkeys.com/terms).
+File bytes stay in the sandbox except the **digest**, **certificate id**, **label**, and **nonce** sent to MCP. Privacy and terms URLs are declared in the plugin manifest.
 
 ## Support
 
-liminal-keys-support@liminalkeys.com · https://www.liminalkeys.com/docs/agents/
+liminal-keys-support@liminalkeys.com
 
 Liminal Keys is in public beta. Claude is a trademark of Anthropic, PBC; this plugin is not made or endorsed by Anthropic.

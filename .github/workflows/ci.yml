@@ -26,6 +26,9 @@ jobs:
       - name: Directory bundle file allowlist
         run: python scripts/ci/check_directory_bundle.py
 
+      - name: Directory bundle text policy heuristics
+        run: python scripts/ci/check_directory_policy.py
+
   liminalkeys-sign:
     runs-on: ubuntu-latest
     steps:
