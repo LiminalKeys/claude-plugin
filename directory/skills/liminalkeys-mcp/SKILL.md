@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-mcp"
 description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector (hash-only; private keys never enter the sandbox)."
-version: "0.1.19"
+version: "0.1.20"
 ---
 
 # Liminal Keys signing via MCP
@@ -20,7 +20,7 @@ Optional **`timestamp`** when the user asked for a B-T token.
 
 ## PDF with visible Liminal Keys stamp
 
-The plugin directory listing ships MCP and this skill only (no bundled Python helper). For the full **prepare → sign_hash → finish** PDF flow with the branded on-page stamp, use the marketplace build at the repository root or ask the user to contact Liminal Keys support for the full plugin path.
+The plugin directory listing ships MCP and this skill only (no bundled local signing helper). For the full **prepare → sign_hash → finish** PDF flow with the branded on-page stamp, use the publisher’s extended connector build outside this listing folder or ask the user to contact Liminal Keys support for that path.
 
 ## Rules
 
