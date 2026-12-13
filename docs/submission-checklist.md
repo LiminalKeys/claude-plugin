@@ -13,7 +13,7 @@ Anthropic’s directory **blocks** repositories whose plugin folder contains fil
 | Repository | `LiminalKeys/claude-plugin` |
 | **Plugin path** | **`directory`** ← required for non-Verified |
 | Branch / tag | `main` (or release tag after merge) |
-| Manifest version | `0.1.19` in `directory/.claude-plugin/plugin.json` |
+| Manifest version | `0.1.20` in `directory/.claude-plugin/plugin.json` |
 | Icon | `directory/.claude-plugin/icon.png` |
 | Marketplace / full PDF stamp | Repository **root** (empty plugin path) — **not** for directory Validate |
 
@@ -30,18 +30,19 @@ CI: `python scripts/ci/check_directory_bundle.py` enforces the allowlist under `
 | Pre-submission checks | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
 | Directory policy | [Software Directory Policy](https://www.anthropic.com/legal/software-directory-policy) |
 
-## Directory text policy (0.1.19)
+## Directory text policy (0.1.20)
 
-Anthropic’s automated **Needs changes** check for `0.1.18` refused **“Files with commands or web addresses”** on the `directory/` bundle:
+Anthropic’s automated **Needs changes** check for `0.1.19` still flagged **`directory/NOTICE`** and **`directory/README.md`** under the **install** rule (wheel/package prose, contact email, and repository references).
 
-| File | Scanner category | Fix in `0.1.19` |
+| File | Scanner category | Fix in `0.1.20` |
 | --- | --- | --- |
-| `directory/README.md` | settings, credentials, hooks, or agents | Remove install/API-key prose, bare domains, and manifest filename references; use **Getting started** instead of **Install**. |
-| `directory/NOTICE` | install | Directory-only copyright notice (no wheel/skill install paths). |
-| `directory/skills/liminalkeys-mcp/SKILL.md` | install | Remove marketplace install steps and URLs; point verification to bundled keys only. |
-| `directory/skills/liminalkeys-mcp/liminalkeys_mcp_trust.prod.json` | download, web address, or link | **Removed** from directory bundle; `liminalkeys-mcp-keys.json` retains the public JWK (same key material). Trust host pins remain in the marketplace `liminalkeys-sign` package only. |
+| `directory/README.md` | install | Remove wheel/binary/Python prose, bare domains, email, and owner/repo path strings; point support to portal listing metadata. |
+| `directory/NOTICE` | install | Minimal copyright line only (no bundled-asset or skill path prose). |
+| `directory/skills/liminalkeys-mcp/SKILL.md` | (passed `0.1.19`) | Reword remaining Python/marketplace/repository references. |
 
-CI: `python scripts/ci/check_directory_policy.py` (heuristic guardrails). **`directory/.mcp.json`** still carries the production MCP endpoint URL and was not flagged.
+Earlier `0.1.19` fixes remain: `liminalkeys_mcp_trust.prod.json` removed from the bundle; `liminalkeys-mcp-keys.json` retains the public JWK.
+
+CI: `python scripts/ci/check_directory_policy.py` scans **`NOTICE`** and **`README.md`** (not skipped) with `\binstall\w*\b` and related guardrails. **`directory/.mcp.json`** and URL fields in **`plugin.json`** are exempt.
 
 ## Validator findings vs fixes (0.1.17)
 
