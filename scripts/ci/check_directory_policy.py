@@ -22,6 +22,17 @@ SKIP_REL_PATHS = {
 SKIP_BASENAMES = {"LICENSE"}
 
 TRUST_JSON = BUNDLE / "skills" / "liminalkeys-mcp" / "liminalkeys_mcp_trust.prod.json"
+README = BUNDLE / "README.md"
+
+# Anthropic directory README must be product overview only (no onboarding prose).
+README_ONLY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("getting_started", re.compile(r"getting\s+started", re.I)),
+    ("install_or_setup_heading", re.compile(r"^#{1,6}\s+(install|setup)\b", re.I | re.M)),
+    ("markdown_backtick", re.compile(r"`")),
+    ("developer_portal_wording", re.compile(r"developer\s+portal", re.I)),
+    ("plugin_path_wording", re.compile(r"plugin\s+path", re.I)),
+    ("connectors_tab_wording", re.compile(r"Connectors?\s+tab", re.I)),
+]
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("shell_or_backtick_command_block", re.compile(r"```(bash|sh|shell)", re.I)),
@@ -109,6 +120,16 @@ def main() -> int:
         if not _should_scan(rel, path):
             continue
         bad.extend(_scan_file(path))
+
+    if README.is_file():
+        readme_text = README.read_text(encoding="utf-8")
+        for name, pattern in README_ONLY_PATTERNS:
+            match = pattern.search(readme_text)
+            if match:
+                snippet = readme_text[
+                    max(0, match.start() - 12) : match.end() + 12
+                ].replace("\n", " ")
+                bad.append(f"README.md: matched {name} ({snippet!r})")
 
     if bad:
         print("directory policy heuristic failures:", file=sys.stderr)
