@@ -3,6 +3,7 @@
 ## 0.1.18 (2026-12-18)
 
 - **Approval previews**: page-1 JPEG via `pdftoppm -jpeg` without Pillow; PyMuPDF/pypdfium2 fallbacks; 1 MiB MCP cap; `preview_source` / `preview_detail` on stderr and in `state.json`.
+- **No truncating previews**: never slice encoded JPEG/PNG/WebP bytes; step down `scale-to`/DPI/quality and fall back to placeholder when still over 1 MiB. `pdftoppm` runs with a 30s subprocess timeout.
 
 ## 0.1.17 (2026-12-04)
 

@@ -1,7 +1,7 @@
 {
   "name": "liminal-keys",
   "displayName": "Liminal Keys",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "Sign documents and files in Claude with your organization's certificates. Only the hash leaves the chat; private keys stay in Liminal Keys. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported.",
   "author": {
     "name": "Liminal Keys",

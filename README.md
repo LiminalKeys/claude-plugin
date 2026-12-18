@@ -6,7 +6,7 @@ This repository is the official Claude plugin (`LiminalKeys/claude-plugin`). Pri
 
 Liminal Keys also supports separate **app and code signing** (Mac, Xcode, CI) — see [app & code signing docs](https://www.liminalkeys.com/docs/app-signing/). Agent setup: [Sign with Claude](https://www.liminalkeys.com/docs/agents/claude/).
 
-**Version:** 0.1.17 (marketplace); bundled `liminalkeys-sign` **0.1.18** (offline CPython 3.12/3.13 wheels on Linux x86_64)  
+**Version:** 0.1.18 (bundles `liminalkeys-sign` 0.1.18 with offline CPython 3.12/3.13 wheels on Linux x86_64)  
 
 **Anthropic plugin directory:** the compliant MCP-only bundle lives in [`directory/`](directory/) (portal **plugin path** `directory`). This repository root stays the full marketplace build with PDF prepare/finish.
 **License:** Apache-2.0  
