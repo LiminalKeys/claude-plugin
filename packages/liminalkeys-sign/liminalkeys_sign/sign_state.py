@@ -24,6 +24,8 @@ class SignState:
     package_version: str
     document_label: str | None = None
     visible_signature: bool = True
+    preview_source: str | None = None
+    preview_detail: str | None = None
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2, sort_keys=True)
@@ -33,6 +35,10 @@ class SignState:
         data = json.loads(path.read_text(encoding="utf-8"))
         if "visible_signature" not in data:
             data["visible_signature"] = True
+        if "preview_source" not in data:
+            data["preview_source"] = None
+        if "preview_detail" not in data:
+            data["preview_detail"] = None
         return cls(**data)
 
 
@@ -58,6 +64,8 @@ def write_sign_state(
     document_label: str | None = None,
     approval_preview_path: Path | None = None,
     visible_signature: bool = True,
+    preview_source: str | None = None,
+    preview_detail: str | None = None,
 ) -> SignState:
     paths: dict[str, str] = {
         "signed_attrs": str(signed_attrs_path.resolve()),
@@ -78,6 +86,8 @@ def write_sign_state(
         package_version=package_version,
         document_label=document_label,
         visible_signature=visible_signature,
+        preview_source=preview_source,
+        preview_detail=preview_detail,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(state.to_json(), encoding="utf-8")
