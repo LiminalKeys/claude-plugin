@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-mcp"
 description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector (hash-only; private keys never enter the sandbox)."
-version: "0.1.21"
+version: "0.1.22"
 ---
 
 # Liminal Keys signing via MCP
