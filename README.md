@@ -6,7 +6,7 @@ This repository is the official Claude plugin (`LiminalKeys/claude-plugin`). Pri
 
 Liminal Keys also supports separate **app and code signing** (Mac, Xcode, CI) — see [app & code signing docs](https://www.liminalkeys.com/docs/app-signing/). Agent setup: [Sign with Claude](https://www.liminalkeys.com/docs/agents/claude/).
 
-**Version:** 0.1.17 (bundles the `liminalkeys-sign` skill with offline CPython 3.12/3.13 wheels on Linux x86_64)  
+**Version:** 0.1.18 (bundles `liminalkeys-sign` 0.1.18 with offline CPython 3.12/3.13 wheels on Linux x86_64)  
 
 **Anthropic plugin directory:** the compliant MCP-only bundle lives in [`directory/`](directory/) (portal **plugin path** `directory`). This repository root stays the full marketplace build with PDF prepare/finish.
 **License:** Apache-2.0  
@@ -61,7 +61,7 @@ After upgrading the plugin, clear a stale CLI cache if needed:
 
 ```bash
 rm -rf "${LIMINALKEYS_SIGN_CACHE:-$HOME/.cache/liminalkeys-sign}"
-liminal-sign --version   # expect 0.1.17
+liminal-sign --version   # expect 0.1.18
 ```
 
 ## Connect
@@ -88,7 +88,7 @@ The file's full bytes stay where Claude runs the skill and are **not** uploaded 
 
 The **digest**, **certificate id**, **document label**, and **nonce** go to the MCP server.
 
-**Approval preview:** for PDFs, a small low-resolution image of the first page (a blank placeholder if it can't be rendered).
+**Approval preview:** for PDFs, a compact page-1 JPEG/WebP image (via `pdftoppm` or Pillow when available; MCP cap 1 MiB decoded).
 
 **Signature**, **chain**, and **timestamp token** are returned from MCP to the sandbox.
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -18,7 +19,7 @@ from liminalkeys_sign.mcp_trust import McpTrustError, load_envelope_json, verify
 from liminalkeys_sign.mcp_trust import McpTrustConfig
 from liminalkeys_sign.approval_preview import approval_preview_base64, write_approval_preview_png
 from liminalkeys_sign.pem_chain import split_pem_chain_file
-from liminalkeys_sign.pdf_preview import build_sign_hash_previews
+from liminalkeys_sign.pdf_preview import build_sign_hash_preview_result
 from liminalkeys_sign.prepare import DEFAULT_BYTES_RESERVED, run_prepare
 from liminalkeys_sign.sign_state import write_sign_state
 from liminalkeys_sign.visible_stamp import VisibleStampOptions, normalize_anchor
@@ -122,11 +123,13 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
             return 2
     print(result.digest_hex)
     if args.out:
-        previews = build_sign_hash_previews(
+        preview_result = build_sign_hash_preview_result(
             pdf=input_pdf,
             digest_hex=result.digest_hex,
             document_label=args.document_label,
+            log_status=True,
         )
+        previews = preview_result.previews
         preview_path = work_dir / "approval_preview.bin"
         preview_path.write_bytes(base64.standard_b64decode(previews[0]["content_base64"]))
         write_sign_state(
@@ -143,7 +146,17 @@ def _cmd_prepare(args: argparse.Namespace) -> int:
             document_label=args.document_label,
             approval_preview_path=preview_path,
             visible_signature=visible,
+            preview_source=preview_result.preview_source,
+            preview_detail=preview_result.preview_detail,
         )
+        summary = {
+            "state_json": str(args.out.resolve()),
+            "work_dir": str(work_dir.resolve()),
+            "preview_decoded_bytes": len(preview_path.read_bytes()),
+            "preview_source": preview_result.preview_source,
+            "preview_detail": preview_result.preview_detail,
+        }
+        print(json.dumps(summary), file=sys.stderr)
         print(str(args.out), file=sys.stderr)
     print(
         f"signed_attrs: {result.signed_attrs_path}",

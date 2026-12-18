@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-sign"
 description: "Sign file digests with certificates in Liminal Keys custody via MCP (hash-only signing; bundled PDF prepare/finish when needed — private keys never in the sandbox)."
-version: "0.1.17"
+version: "0.1.18"
 ---
 
 # Liminal Keys hash signing (Claude skill)
@@ -14,7 +14,7 @@ Sign a **SHA-256 digest** with a **certificate in Liminal Keys custody**. Privat
 export SKILL_DIR="<folder containing this file>"
 chmod +x "$SKILL_DIR/bin/liminal-sign"
 export PATH="$SKILL_DIR/bin:$PATH"
-liminal-sign --version   # must print liminalkeys-sign 0.1.17
+liminal-sign --version   # must print liminalkeys-sign 0.1.18
 ```
 
 `liminal-sign` installs the bundled wheel into a **content-addressed cache** under `~/.cache/liminalkeys-sign` (override with `LIMINALKEYS_SIGN_CACHE`). The cache key includes the wheel SHA-256 — **do not** run `pip install liminalkeys-sign` from PyPI or hand-roll a venv unless `liminal-sign` is missing from the skill folder.
@@ -73,7 +73,7 @@ liminal-sign prepare --pdf "$PDF" --cert-chain "$WORK/chain.pem" \
 
 Read **`$WORK/state.json`**: use **`digest_base64`** and **`previews`** on `sign_hash`. Do not re-run `approval-preview` or a second `prepare` for the same PDF.
 
-**Approval preview disclosure:** `previews` may include a **low-resolution image of the PDF first page** (or a blank placeholder) so approvers can recognise the document. It is generated locally and is **not** cryptographically bound to the digest; approvers must rely on the document label and their own judgement.
+**Approval preview disclosure:** `prepare` embeds a **low-resolution page-1 image** (compact JPEG or WebP when rendering succeeds; a small grey placeholder only when page 1 cannot be rendered). MCP accepts decoded preview images up to **1 MiB**; `prepare` targets ~30 KiB with Pillow or ~120 KiB via `pdftoppm` JPEG without Pillow. Check `prepare` stderr and optional `preview_source` / `preview_detail` in `state.json` — do not send blank placeholders when a real page render is available. The preview is generated locally and is **not** cryptographically bound to the digest; approvers must rely on the document label and their own judgement.
 
 ### 3. `sign_hash` (one call; long-poll)
 
