@@ -13,7 +13,7 @@ Anthropic’s directory **blocks** repositories whose plugin folder contains fil
 | Repository | `LiminalKeys/claude-plugin` |
 | **Plugin path** | **`directory`** ← required for non-Verified |
 | Branch / tag | `main` (or release tag after merge) |
-| Manifest version | `0.1.24` in `directory/.claude-plugin/plugin.json` |
+| Manifest version | `0.1.25` in `directory/.claude-plugin/plugin.json` |
 | Icon | `directory/.claude-plugin/icon.png` |
 | Marketplace / full PDF stamp | Repository **root** (empty plugin path) — **not** for directory Validate |
 
@@ -29,6 +29,15 @@ CI: `python scripts/ci/check_directory_bundle.py` enforces the allowlist under `
 | Submit plugin | [Submit your plugin](https://claude.com/docs/plugins/submit) |
 | Pre-submission checks | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
 | Directory policy | [Software Directory Policy](https://www.anthropic.com/legal/software-directory-policy) |
+
+## Directory text policy (0.1.25)
+
+Anthropic’s automated policy for **`0.1.24`** blocked: listing text pointed users to a **separate custom connector / extended build outside the submitted folder** (`directory/skills/liminalkeys-mcp/SKILL.md`, PDF stamp section). Security scan still passed; keep explicit opt-in preview behavior and other `0.1.24` text rules.
+
+| File | Fix in `0.1.25` |
+| --- | --- |
+| `directory/skills/liminalkeys-mcp/SKILL.md` | Remove prose that sends users to another connector, build, or tool outside this listing; describe only the declared MCP signing flow. |
+| `scripts/ci/check_directory_policy.py` | Flag wording that redirects to separate or extended connectors, builds, or plugins outside the bundle. |
 
 ## Directory text policy (0.1.24)
 

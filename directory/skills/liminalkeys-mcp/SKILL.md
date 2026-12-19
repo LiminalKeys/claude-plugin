@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-mcp"
 description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector. Hash-only by default; an optional page-1 preview image is sent only with explicit user consent (private keys never enter the sandbox)."
-version: "0.1.24"
+version: "0.1.25"
 ---
 
 # Liminal Keys signing via MCP
@@ -33,10 +33,6 @@ Use the plugin **Connectors** tab to **Connect** Liminal Keys. Private keys stay
 5. Embed the returned signature per your format. MCP responses are ES256-signed; verify envelopes with the bundled public verification keys shipped in this skill folder.
 
 Optional **`timestamp`** when the user asked for a B-T token.
-
-## PDF with visible Liminal Keys stamp
-
-The plugin directory listing ships MCP and this skill only (no bundled local signing helper). For the full **prepare → sign_hash → finish** PDF flow with the branded on-page stamp, use the publisher’s extended connector build outside this listing folder or ask the user to contact Liminal Keys support for that path.
 
 ## Rules
 

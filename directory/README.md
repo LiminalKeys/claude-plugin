@@ -2,7 +2,7 @@
 
 Liminal Keys lets you sign file digests with certificates you control in Liminal Keys. Workspace rules and phone approval can gate each signature. Private keys stay in Liminal Keys and never enter Claude.
 
-**Version:** 0.1.24  
+**Version:** 0.1.25  
 **License:** Apache-2.0  
 **Publisher:** Liminal Keys
 

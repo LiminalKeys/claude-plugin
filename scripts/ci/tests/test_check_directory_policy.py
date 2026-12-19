@@ -39,6 +39,25 @@ def test_bare_domain_detected_without_host_allowlist() -> None:
     assert any("bare_domain_or_email" in h for h in hits)
 
 
+def test_extended_connector_outside_listing_detected() -> None:
+    text = (
+        "use the publisher's extended connector build outside this listing folder "
+        "or contact support for that path.\n"
+    )
+    hits = policy.scan_text(text, label="sample")
+    assert any("extended_connector" in h for h in hits)
+    assert any("outside_listing_folder" in h for h in hits)
+
+
+def test_bundled_mcp_connector_in_skill_description_allowed() -> None:
+    text = (
+        "Sign digests via the bundled MCP connector. Hash-only by default.\n"
+    )
+    hits = policy.scan_text(text, label="sample")
+    assert not any("extended_connector" in h for h in hits)
+    assert not any("outside_listing_folder" in h for h in hits)
+
+
 def test_script_module_exits_zero_from_subprocess() -> None:
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "ci" / "check_directory_policy.py")],
