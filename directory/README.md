@@ -2,7 +2,7 @@
 
 Liminal Keys lets you sign file digests with certificates you control in Liminal Keys. Workspace rules and phone approval can gate each signature. Private keys stay in Liminal Keys and never enter Claude.
 
-**Version:** 0.1.22  
+**Version:** 0.1.23  
 **License:** Apache-2.0  
 **Publisher:** Liminal Keys
 
@@ -13,7 +13,7 @@ Liminal Keys lets you sign file digests with certificates you control in Liminal
 
 ## Data handling
 
-Document bytes stay in your session. Only the digest, certificate identifier, document label, and request nonce are sent for signing.
+Signing is **hash-only by default**: document bytes stay in your session; only the SHA-256 digest, certificate identifier, document label, and request nonce are sent to Liminal Keys for signing. With your **explicit opt-in**, an optional page-1 preview image may also be sent to Liminal Keys at mcp.liminalkeys.com so approvers can recognize the document in the mobile Approvals flow.
 
 ## Disclaimer
 

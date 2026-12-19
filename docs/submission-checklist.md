@@ -13,7 +13,7 @@ Anthropic’s directory **blocks** repositories whose plugin folder contains fil
 | Repository | `LiminalKeys/claude-plugin` |
 | **Plugin path** | **`directory`** ← required for non-Verified |
 | Branch / tag | `main` (or release tag after merge) |
-| Manifest version | `0.1.22` in `directory/.claude-plugin/plugin.json` |
+| Manifest version | `0.1.23` in `directory/.claude-plugin/plugin.json` |
 | Icon | `directory/.claude-plugin/icon.png` |
 | Marketplace / full PDF stamp | Repository **root** (empty plugin path) — **not** for directory Validate |
 

@@ -1,8 +1,8 @@
 {
   "name": "liminal-keys",
   "displayName": "Liminal Keys",
-  "version": "0.1.22",
-  "description": "Sign documents and files in Claude with your organization's certificates. Only the hash leaves the chat; private keys stay in Liminal Keys. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported.",
+  "version": "0.1.23",
+  "description": "Sign documents and files in Claude with your organization's certificates. Signing is hash-only by default: only the SHA-256 digest leaves the chat; private keys stay in Liminal Keys. With explicit user opt-in, an optional page-1 preview image may be sent to Liminal Keys for phone approval. Workspace policy and phone approval can gate every signature; PDFs may show a visible stamp; other formats are supported.",
   "author": {
     "name": "Liminal Keys",
     "email": "liminal-keys-support@liminalkeys.com",
