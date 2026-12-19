@@ -1,7 +1,7 @@
 ---
 name: "liminalkeys-mcp"
 description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector. Hash-only by default; an optional page-1 preview image is sent only with explicit user consent (private keys never enter the sandbox)."
-version: "0.1.23"
+version: "0.1.24"
 ---
 
 # Liminal Keys signing via MCP
@@ -19,15 +19,11 @@ Use the plugin **Connectors** tab to **Connect** Liminal Keys. Private keys stay
 
    **Optional `previews` (explicit opt-in only):** Before you pass `previews` on `sign_hash`, ask the user **in chat** and wait for an explicit yes (or the user may explicitly ask you to include previews). A notice, disclaimer, or default-yes does **not** count. In that ask, state clearly:
    - **What** is sent: a locally rendered **page-1 preview image** of the document (JPEG, PNG, or WebP; decoded size **≤ 1 MiB**).
-   - **Where** it goes: **Liminal Keys** at **mcp.liminalkeys.com**, to display in the **Liminal Keys Approvals** mobile app during phone approval.
+   - **Where** it goes: the connected **Liminal Keys** signing service, to display in the **Liminal Keys Approvals** mobile app during phone approval.
 
    If the user declines or does not opt in, call `sign_hash` **without** `previews`. Once the user opts in for a signing request or batch, you do not need to ask again for each file in that same request.
 
-   When opted in, pass a single-item array when you can render the document being signed, for example:
-
-   ```json
-   "previews": [{ "content_type": "image/jpeg", "content_base64": "<...>" }]
-   ```
+   When opted in, pass a single-item `previews` array on `sign_hash` when you can render the document being signed. That array has one object with `content_type` (for example image/jpeg, image/png, or image/webp) and `content_base64` holding the base64-encoded image bytes.
 
    - Supported `content_type` values: `image/png`, `image/jpeg`, `image/webp`.
    - Each item’s decoded image must be **≤ 1 MiB**.
