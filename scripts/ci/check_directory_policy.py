@@ -67,6 +67,27 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("github_or_owner_slash_repo", re.compile(r"github\.com\b|LiminalKeys/", re.I)),
     ("python_word", re.compile(r"\bpython\w*\b", re.I)),
     ("binary_word", re.compile(r"\bbinar(?:y|ies)\b", re.I)),
+    # Directory policy: do not send users to connectors/builds outside this submission.
+    ("outside_listing_folder", re.compile(r"outside this listing", re.I)),
+    ("extended_connector", re.compile(r"extended connector", re.I)),
+    ("publishers_extended_build", re.compile(r"publisher['\u2019]s extended", re.I)),
+    ("separate_custom_connector", re.compile(r"separate custom connector", re.I)),
+    ("add_separate_connector", re.compile(r"add a separate.{0,40}connector", re.I)),
+    (
+        "extended_build_outside_listing",
+        re.compile(r"extended.{0,30}build outside", re.I),
+    ),
+    (
+        "connector_build_outside_listing",
+        re.compile(r"connector build outside", re.I),
+    ),
+    (
+        "other_connector_outside_submission",
+        re.compile(
+            r"(?:other|another|separate).{0,24}connector.{0,40}outside",
+            re.I,
+        ),
+    ),
 ]
 
 
