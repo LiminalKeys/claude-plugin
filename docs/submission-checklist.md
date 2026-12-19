@@ -13,7 +13,7 @@ Anthropic’s directory **blocks** repositories whose plugin folder contains fil
 | Repository | `LiminalKeys/claude-plugin` |
 | **Plugin path** | **`directory`** ← required for non-Verified |
 | Branch / tag | `main` (or release tag after merge) |
-| Manifest version | `0.1.23` in `directory/.claude-plugin/plugin.json` |
+| Manifest version | `0.1.24` in `directory/.claude-plugin/plugin.json` |
 | Icon | `directory/.claude-plugin/icon.png` |
 | Marketplace / full PDF stamp | Repository **root** (empty plugin path) — **not** for directory Validate |
 
@@ -29,6 +29,16 @@ CI: `python scripts/ci/check_directory_bundle.py` enforces the allowlist under `
 | Submit plugin | [Submit your plugin](https://claude.com/docs/plugins/submit) |
 | Pre-submission checks | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
 | Directory policy | [Software Directory Policy](https://www.anthropic.com/legal/software-directory-policy) |
+
+## Directory text policy (0.1.24)
+
+Anthropic’s automated policy for **`0.1.23`** blocked under **text changed in a plugin with commands** (`skills/liminalkeys-mcp/SKILL.md`: domain, fenced JSON example, links). Security scan still passed; keep explicit opt-in preview behavior.
+
+| File | Fix in `0.1.24` |
+| --- | --- |
+| `directory/skills/liminalkeys-mcp/SKILL.md` | No domains, URLs, markdown links, or fenced code blocks; describe `previews` in prose; consent wording without hostname. |
+| `directory/README.md` | Same for data-handling disclosure (connected signing service, Approvals app). |
+| `scripts/ci/check_directory_policy.py` | Drop MCP-host allowlist; enforce fenced blocks and markdown links in scanned markdown. |
 
 ## Directory text policy (0.1.20)
 

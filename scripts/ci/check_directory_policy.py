@@ -24,10 +24,6 @@ SKIP_BASENAMES = {"LICENSE"}
 TRUST_JSON = BUNDLE / "skills" / "liminalkeys-mcp" / "liminalkeys_mcp_trust.prod.json"
 README = BUNDLE / "README.md"
 
-# Disclosure of the MCP host in README / skill prose (required for consent accuracy).
-DATA_DISCLOSURE_RELS = frozenset({"README.md", "skills/liminalkeys-mcp/SKILL.md"})
-ALLOWED_DATA_DISCLOSURE_HOST = "mcp.liminalkeys.com"
-
 # Anthropic directory README must be product overview only (no onboarding prose).
 README_ONLY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("getting_started", re.compile(r"getting\s+started", re.I)),
@@ -39,7 +35,8 @@ README_ONLY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("shell_or_backtick_command_block", re.compile(r"```(bash|sh|shell)", re.I)),
+    ("fenced_code_block", re.compile(r"```")),
+    ("markdown_link", re.compile(r"\[[^\]]+\]\([^)]+\)")),
     ("https_url", re.compile(r"https?://", re.I)),
     (
         "bare_domain_or_email",
@@ -100,16 +97,9 @@ def scan_text(text: str, *, label: str) -> list[str]:
     return hits
 
 
-def _mask_data_disclosures(rel: str, text: str) -> str:
-    if rel in DATA_DISCLOSURE_RELS:
-        return text.replace(ALLOWED_DATA_DISCLOSURE_HOST, "")
-    return text
-
-
 def _scan_file(path: Path) -> list[str]:
     rel = path.relative_to(BUNDLE).as_posix()
-    text = _mask_data_disclosures(rel, path.read_text(encoding="utf-8"))
-    return scan_text(text, label=rel)
+    return scan_text(path.read_text(encoding="utf-8"), label=rel)
 
 
 def main() -> int:

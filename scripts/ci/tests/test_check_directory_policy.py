@@ -21,6 +21,24 @@ def test_install_word_detected_in_scan_text() -> None:
     assert any("install_word" in h for h in hits)
 
 
+def test_fenced_code_block_detected() -> None:
+    text = 'Example:\n```json\n{"a": 1}\n```\n'
+    hits = policy.scan_text(text, label="sample")
+    assert any("fenced_code_block" in h for h in hits)
+
+
+def test_markdown_link_detected() -> None:
+    text = "See [docs](https://example.com/page) for details.\n"
+    hits = policy.scan_text(text, label="sample")
+    assert any("markdown_link" in h for h in hits)
+
+
+def test_bare_domain_detected_without_host_allowlist() -> None:
+    text = "Data is sent to mcp.liminalkeys.com for approval.\n"
+    hits = policy.scan_text(text, label="sample")
+    assert any("bare_domain_or_email" in h for h in hits)
+
+
 def test_script_module_exits_zero_from_subprocess() -> None:
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "ci" / "check_directory_policy.py")],
