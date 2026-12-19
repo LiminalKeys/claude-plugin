@@ -1,21 +1,29 @@
 ---
 name: "liminalkeys-mcp"
-description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector (hash-only; private keys never enter the sandbox)."
-version: "0.1.22"
+description: "Sign SHA-256 digests with certificates in Liminal Keys custody via the bundled MCP connector. Hash-only by default; an optional page-1 preview image is sent only with explicit user consent (private keys never enter the sandbox)."
+version: "0.1.23"
 ---
 
 # Liminal Keys signing via MCP
 
-Use the plugin **Connectors** tab to **Connect** Liminal Keys. Private keys stay in Liminal Keys; the sandbox sends only digests, certificate ids, labels, and nonces.
+Use the plugin **Connectors** tab to **Connect** Liminal Keys. Private keys stay in Liminal Keys; by default the sandbox sends only digests, certificate ids, labels, and nonces.
 
 ## Flow
 
 1. **`list_certificates`** — pass `client_nonce` (base64, at least 16 random bytes). Keep `NONCE` for later calls.
 2. **`get_certificate_chain`** — `certificate_id` plus a **new** `client_nonce`. Save PEM chain locally if the format needs it.
 3. Compute the **SHA-256 digest** required by the file format (for a raw file, hash the bytes; for PDF PAdES, follow format-specific rules from publisher signing documentation).
-4. **`sign_hash`** — one call per digest with `certificate_id`, `digest_base64`, `document_label`, `client_nonce` (`NONCE`), optional **`previews`** (see below), and `poll_timeout_seconds` **120** when approval may apply. On `pending_approval`, retry with the same `client_nonce` and `approval_id`; never retry after `decision: denied`.
+4. **`sign_hash`** — one call per digest with `certificate_id`, `digest_base64`, `document_label`, `client_nonce` (`NONCE`), and `poll_timeout_seconds` **120** when approval may apply. On `pending_approval`, retry with the same `client_nonce` and `approval_id`; never retry after `decision: denied`.
 
-   **`previews`** (optional but **required for meaningful Approvals UI** when the user may need to approve): pass a single-item array when you can render the document being signed, for example:
+   **Default (hash-only):** Do **not** include `previews` unless the user has explicitly opted in (see below). Signing works the same as before without previews.
+
+   **Optional `previews` (explicit opt-in only):** Before you pass `previews` on `sign_hash`, ask the user **in chat** and wait for an explicit yes (or the user may explicitly ask you to include previews). A notice, disclaimer, or default-yes does **not** count. In that ask, state clearly:
+   - **What** is sent: a locally rendered **page-1 preview image** of the document (JPEG, PNG, or WebP; decoded size **≤ 1 MiB**).
+   - **Where** it goes: **Liminal Keys** at **mcp.liminalkeys.com**, to display in the **Liminal Keys Approvals** mobile app during phone approval.
+
+   If the user declines or does not opt in, call `sign_hash` **without** `previews`. Once the user opts in for a signing request or batch, you do not need to ask again for each file in that same request.
+
+   When opted in, pass a single-item array when you can render the document being signed, for example:
 
    ```json
    "previews": [{ "content_type": "image/jpeg", "content_base64": "<...>" }]
@@ -23,8 +31,9 @@ Use the plugin **Connectors** tab to **Connect** Liminal Keys. Private keys stay
 
    - Supported `content_type` values: `image/png`, `image/jpeg`, `image/webp`.
    - Each item’s decoded image must be **≤ 1 MiB**.
-   - For PDFs and other visual documents, render **page 1** locally (sandbox code execution, image tools, or any renderer you have), encode as base64, and choose a compact JPEG/WebP/PNG. **Do not** send empty or uniform grey placeholders when you have access to the file — approvers rely on this thumbnail.
-   - Omit `previews` only for non-visual digests where no thumbnail applies.
+   - For PDFs and other visual documents, render **page 1** locally (sandbox code execution, image tools, or any renderer you have), encode as base64, and choose a compact JPEG/WebP/PNG. **Do not** send empty or uniform grey placeholders when you have access to the file.
+   - For non-visual digests where no thumbnail applies, omit `previews` even when opted in.
+
 5. Embed the returned signature per your format. MCP responses are ES256-signed; verify envelopes with the bundled public verification keys shipped in this skill folder.
 
 Optional **`timestamp`** when the user asked for a B-T token.
