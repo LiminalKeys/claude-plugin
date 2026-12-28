@@ -13,7 +13,7 @@ Anthropic’s directory **blocks** repositories whose plugin folder contains fil
 | Repository | `LiminalKeys/claude-plugin` |
 | **Plugin path** | **`directory`** ← required for non-Verified |
 | Branch / tag | `main` (or release tag after merge) |
-| Manifest version | `0.1.25` in `directory/.claude-plugin/plugin.json` |
+| Manifest version | `0.1.26` in `directory/.claude-plugin/plugin.json` |
 | Icon | `directory/.claude-plugin/icon.png` |
 | Marketplace / full PDF stamp | Repository **root** (empty plugin path) — **not** for directory Validate |
 
@@ -29,6 +29,10 @@ CI: `python scripts/ci/check_directory_bundle.py` enforces the allowlist under `
 | Submit plugin | [Submit your plugin](https://claude.com/docs/plugins/submit) |
 | Pre-submission checks | [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) |
 | Directory policy | [Software Directory Policy](https://www.anthropic.com/legal/software-directory-policy) |
+
+## Directory text policy (0.1.26)
+
+Document exact **`mcp-response-v1`** envelope verification in `directory/skills/liminalkeys-mcp/SKILL.md` (plain prose; no fenced blocks or hostnames). Tighten the page-1 preview ask-before-`sign_hash` rule so Claude does not skip consent.
 
 ## Directory text policy (0.1.25)
 
